@@ -2,6 +2,7 @@ local basalt = _G.desktopUIBasalt
 local frame = basalt.getMainFrame()
 local tx, ty = term.getSize()
 local config = require("/system/apis/config")
+local auth = require("/system/apis/auth")
 local wm = require("/system/apis/wm")
 local logInFrame
 local windowId, logInFrame = wm.drawWindow(20, 10, math.floor(tx / 2 - 10), math.floor(ty / 2 - 5), "Please Login", true, false, true)
@@ -36,7 +37,7 @@ function submit()
         username:focus()
         return
     end
-    local result = _G.osAuthentificationFunction.login(username.text, password.text)
+    local ok, result = pcall(auth.login(username.text, password.text))
     if result then
         logInFrame.visible = false
         logInFrame = nil
