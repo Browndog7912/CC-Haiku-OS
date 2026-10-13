@@ -114,6 +114,33 @@ function dialog.showError(basalt, title, message)
     dialog:alert(title, message)
 end
 
+function dialog.showInfo(basalt, title, message) 
+    local frame = basalt.getMainFrame()
+    local dialogS = frame:addDialog({
+        boxWidth = 32,
+        titleBackground = dialogTheme.windowTitleBar,
+        titleForeground = dialogTheme.white,
+        boxBackground = dialogTheme.windowBackground,
+        boxForeground = dialogTheme.black,
+    })
+    dialogS:alert(title, message)
+end
+
+function dialog.confirm(basalt, title, message) 
+    local basalt = _G.desktopUIBasalt
+    local frame = basalt.getMainFrame()
+    local dialogN = frame:addDialog({
+        boxWidth = 32,
+        titleBackground = dialogTheme.windowTitleBar,
+        titleForeground = dialogTheme.white,
+        boxBackground = dialogTheme.windowBackground,
+        boxForeground = dialogTheme.black,
+    })
+    dialogN:confirm(title, message, unction(yes)
+        if yes then return true else return false end
+    end)
+end
+
 function dialog.showFilePicker(title, message) 
     local basalt = _G.desktopUIBasalt
     local frame = basalt.getMainFrame()
