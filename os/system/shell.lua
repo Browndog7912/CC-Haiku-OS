@@ -725,15 +725,24 @@ if #tArgs > 0 then
     -- Run the program specified on the commandline
     shell.run(...)
 
+function _G.os.version() 
+    return "HaikuOS 1.0"
+end
+
+
 else
     
     local function show_prompt()
         term.setBackgroundColor(bgColour)
-        term.setTextColour(promptColour)
-        write("root@:" )
-        term.setTextColour(pathColor)
-        write("/" .. shell.dir())
-        write("$ ")
+        term.setTextColour(colors.purple)
+        write("root@hos")
+        term.setTextColour(colors.white)
+        write(":")
+        term.setTextColour(colors.blue)
+        write("/")
+        write(shell.dir())
+        term.setTextColour(colors.green)
+        write("# ")
         term.setTextColour(textColour)
     end
     
