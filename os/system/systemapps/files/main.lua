@@ -4,13 +4,20 @@ local uihelpers = require("/system/apis/uihelpers")
 local config = require("/system/apis/config")
 local dialog = require("/system/apis/dialog")
 local processAPI = require("/system/apis/process")
+event = require("/system/apis/event")
 
 local hx, hy = term.getSize()
 
+function theme(key, fallback)
+    local theme = config.getCurrentTheme()
+    if theme[key] == nil then return fallback else return theme[key] end
+    return fallback
+end
+
 -- Colors
 local colorsTheme = {
-    background=colors.white,
-    foreground=colors.black,
+    background=theme("windowBackground", colors.white),
+    foreground=theme("windowTextColor", colors.black),
     muted=colors.gray,
     surface=colors.lightGray,
     primary=colors.blue,
@@ -58,197 +65,147 @@ end
 
 toolbarButton(2, 1, string.char(27), function() end)
 toolbarButton(4, 1, string.char(26), function() end)
--- Contexmenu add
-local contextMenu = main:addContextMenu()
-local creationMenu = main:addContextMenu()
--- /////////////////// --
--- // File  Indexer // --
--- // And Functions // --
--- /////////////////// --
 
-local fileList = main:addList({
-    height = main.height,
-    width="{parent.width}",
-    x = 1,
-    y = 2,
-    background = colorsTheme.background,
-    foreground = colors.black,
+local rows = {
+    { "Iron ingot", 64, "Metals" },
+    { "Gold ingot", 24, "Metals" },
+    { "Copper ingot", 48, "Metals" },
+    { "Diamond", 5, "Gems" },
+    { "Emerald", 11, "Gems" },
+    { "Coal", 96, "Gems" },
+    { "Wheat", 32, "Crops" },
+    { "Carrot", 18, "Crops" },
+    { "Potato", 27, "Crops" },
+    { "Bread", 12, "Food" },
+    { "Apple", 7, "Food" },
+    { "Steak", 9, "Food" },
+}
+
+local nodes = {
+    {
+        text = "All inventory",
+        expanded = true,
+        children = {
+            {
+                text = "Storage",
+                areas = { Metals = true, Gems = true },
+                children = {
+                    { text = "Metals", area = "Metals" },
+                    { text = "Gems", area = "Gems" },
+                },
+            },
+            {
+                text = "Farm",
+                areas = { Crops = true, Food = true },
+                children = {
+                    { text = "Crops", area = "Crops" },
+                    { text = "Food", area = "Food" },
+                },dz
+            },
+        },
+    },
+}
+
+fileList = main:addTable({
+    x = 19,
+    y = 3,
+    width = 31,
+    height = 11,
+    columns = {
+        { title = "File", minWidth = 10 },
+        { title = "Size", width = 6 },
+        { title = "Format", width = 5 },
+    },
+    selectionBackground = colors.blue,
 })
 
-toolbarButton(6, 1, string.char(30), function()
-    naviageToPath(fs.combine(currentPath, ".."))
-    currentPath = fs.combine(currentPath, "..")
-end)
+local status = main:addLabel({
+    x = 2,
+    y = 15,
+    width = 48,
+    text = "Choose a category or inventory row.",
+    foreground = colors.lightGray,
+})
 
-function naviageToPath(path)
-    if not fs.exists(path) then return end
-    fileList:clear()
-    local files = fs.list(path)
+local function rowsFor(node)
+    local filtered = {}
+    for _, row in ipairs(rows) do
+        if not node.area and not node.areas
+            or node.area == row[3]
+            or node.areas and node.areas[row[3]]
+        then
+            filtered[#filtered + 1] = row
+        end
+    end
+    return filtered
+end
+
+local function getPath(path)
+    files = fs.list(path)
+    local tablePath = {}
     for i = 1, #files do
-        local iconchar, iconcolor = getFileIcon(fs.combine(path, files[i]))
-        fileList:addItem({
-            text = "   " .. files[i],
-            value = files[i],
-            iconChar = string.char(iconchar),
-            iconForeground=iconcolor,
-            iconX=2,
-        })
+        if fs.isDir(fs.combine(path, files[i])) == true then
+            table.insert(tablePath, {files[i], "--", "DIR", fs.combine(path, files[i])})
+        end
     end
-    fileList:scrollToItem(1)
-end
-
-function getFileIcon(file)
-    iconConfig = config.getFileIcons()
-    if iconConfig["def"] == nil then config.configErrorFlag("icon"); return end
-    local dirIcon = iconConfig["dir"]
-    if iconConfig["dir"] == nil then local dir = iconConfig["def"]; return end
-    local romIcon = iconConfig["rom"]
-    if iconConfig["rom"] == nil then local dir = iconConfig["def"]; return end
-
-    if not fs.exists(file) then return iconConfig["def"], colors.black end
-    if fs.isReadOnly(file) then
-        return romIcon, colors.orange
-    elseif fs.isDir(file) then
-        return dirIcon, colors.yellow
-    else 
-        return iconConfig["def"], colors.lime
+    for i = 1, #files do
+        if fs.isDir(fs.combine(path, files[i])) == false then
+            table.insert(tablePath, {files[i], tostring(fs.getSize(fs.combine(path, files[i]))), "FILE", fs.combine(path, files[i])})
+        end
     end
-end
-
-function openItem(file)
-    if not fs.exists(file) then return end
-    if fs.isDir(file) then
-        currentPath = file
-        naviageToPath(file)
-        contextMenu:setItems({})
-    else
-        processAPI.startWindowProcess("edit", file)
-    end
-end
-
-
-function openSelected()
-    local listSelectedItem = fileList:getSelectedItem().value
-    openItem(fs.combine(currentPath, listSelectedItem))
+    return tablePath
 end
 
 function editSelected()
-    local listSelectedItem = fileList:getSelectedItem().value
-    local file = fs.combine(currentPath, listSelectedItem)
+    local listSelectedItem = fileList:getSelectedRow()[4]
+    local file = listSelectedItem
     if not fs.exists(file) then return end
     processAPI.startWindowProcess("edit", file)
 end
--- ////////////////// --
--- // Interactions // --
--- ////////////////// --
+
+fileList:onSort(function(self, column, ascending)
+    status.text = "Sorted column " .. column
+        .. (ascending and " ascending" or " descending")
+end)
 
 currentPath = "/"
+
 uihelpers.onDoubleClick(fileList, function(_, button)
-    if fileList:getSelectedItem() == nil then return end
-    local listSelectedItem = fileList:getSelectedItem().value
-    oswindow.setTitle("Files " .. fs.combine(currentPath, listSelectedItem))
-    if button == 1 then openItem(fs.combine(currentPath, listSelectedItem)) end
+    if fileList:getSelectedRow() == nil then return end
+    if fileList:getSelectedRow()[3] == "DIR" then
+        local listSelectedItem = fileList:getSelectedRow()[4]
+        navagateToPath(listSelectedItem)
+    else
+        editSelected()
+    end
 end, 0.40)
 
-naviageToPath(currentPath)
-
--- ///////////////// --
--- // Contex Menu // --
--- ///////////////// --
-
-fileList:onSelect(function(self, index, item)
-    local listSelectedItem = fileList:getSelectedItem().value
-    local file = fs.combine(currentPath, listSelectedItem)
-    oswindow.setTitle("Files " .. file)
-    if not fs.exists(file) then return end
-    if fs.isReadOnly(file) then
-        if fs.isDir(file) then
-            contextMenu:setItems({
-                { text = "Open", callback = openSelected },
-                { separator = true },
-                { text = "Copy", callback = copySelected },
-                { separator = true },
-                { text = "Properties", callback = renameSelected },
-            })
-        else
-            contextMenu:setItems({
-                { text = "Open", callback = openSelected },
-                { text = "Open With...", callback = editSelected },
-                --{ text = "Edit", disabled=fs.isReadOnly(file), callback = editSelected },
-                { separator = true },
-                { text = "Copy", callback = renameSelected },
-                --{ text = "Cut", disabled=fs.isReadOnly(file), callback = cutSelected },
-                --{ separator = true },
-                --{ text = "Rename", disabled=fs.isReadOnly(file), callback = renameSelected },
-                --{ text = "Delete", disabled=fs.isReadOnly(file), callback = deleteSelected },
-                { separator = true },
-                { text = "Properties", callback = renameSelected },
-            })
-        end
-    elseif fs.isDir(file) then
-        contextMenu:setItems({
-            { text = "Open", callback = openSelected },
-            { separator = true },
-            { text = "Copy", callback = copySelected },
-            { text = "Cut", callback = cutSelected },
-            { separator = true },
-            { text = "Rename", callback = renameSelected },
-            { text = "Delete", callback = deleteSelected },
-            { separator = true },
-            { text = "Properties", callback = renameSelected },
-        })
-    else
-        contextMenu:setItems({
-            { text = "Open", callback = openSelected },
-            { text = "Open With...", callback = openSelected },
-            { text = "Edit", callback = editSelected },
-            { separator = true },
-            { text = "Copy", callback = renameSelected },
-            { text = "Cut", callback = cutSelected },
-            { separator = true },
-            { text = "Rename", callback = renameSelected },
-            { text = "Delete", callback = deleteSelected },
-            { separator = true },
-            { text = "Properties", callback = renameSelected },
-        })
-    end
+main:addButton({
+    x = 40,
+    y = 17,
+    width = 10,
+    text = "system",
+}):onClick(function()
+    navagateToPath("/system")
 end)
 
-local function creationItems()
-    local items = {
-        {label="New File", action=createFile},
-        {label="New Folder", action=createFolder},
-    }
-    --[[if fileops then
-        items[#items + 1] = {separator=true}
-        items[#items + 1] = {
-            label="Paste",
-            disabled=isReadOnly() or not fileops.canPaste(current_path),
-            action=function() pasteInto(current_path) end,
-        }
-    end]]
-    return items
+--[[main:addButton({
+    x = 40,
+    y = 17,
+    width = 10,
+    text = "Exit",
+}):onClick(function()
+    basalt.stop()
+end)]]
+
+
+function navagateToPath(path)
+    currentPath = path
+    fileList:setData(getPath(path))
 end
 
-toolbarButton(hx - 2, 1, "+", function() 
-    creationMenu:setItems(creationItems())
-    creationMenu:openAt(hx - 2, 2)
-end)
+currentPath = "/"
+navagateToPath("/")
+basalt.run()
 
-contextMenu:setItems({
-    { text = "Open", callback = renameSelected },
-    { separator = true },
-    { text = "Copy", callback = renameSelected },
-    { text = "Cut", callback = renameSelected },
-    { separator = true },
-    { text = "Rename", callback = renameSelected },
-    { text = "Delete", callback = deleteSelected },
-    { separator = true },
-    { text = "Properties", callback = renameSelected },
-})
-
-fileList:onClickUp(function(_, button, x, y)
-    if button ~= 2 then return end
-    contextMenu:openAt(x, y + 1)
-end)
 basalt.run()

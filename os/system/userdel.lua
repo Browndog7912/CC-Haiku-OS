@@ -1,4 +1,3 @@
-
 local auth = require("/system/apis/auth")
 args = {...}
 local username = args[1]

@@ -5,8 +5,8 @@ local config = require("/system/apis/config")
 dialog = {}
 
 function theme(key, fallback)
-    local systemConfig = config.getSystemConfig(false)
-    if systemConfig["apperance"][key] == nil then return fallback else return systemConfig["apperance"][key] end
+    local theme = config.getCurrentTheme()
+    if theme[key] == nil then return fallback else return theme[key] end
     return fallback
 end
 
@@ -19,35 +19,49 @@ dialogTheme = {
     windowMinimiseForground=theme("windowMinimiseForground", colors.black),
     windowMaximizeForground=theme("windowMaximizeForground", colors.white),
     windowMaximizeForground=theme("windowCloseForground", colors.white),
-    windowBackground=theme("windowBackground", colors.white)
-}
+    windowBackground=theme("windowBackground", colors.white),
+    windowTextColor=theme("windowTextColor", colors.black),
+    userInputBackground=theme("userInputBackground", colors.gray),
+    userInputTextColor=theme("userInputTextColor", colors.white),
+    userInputPlaceholder=theme("userInputPlaceholder", colors.white),
+    windowButtonBackground=theme("windowButtonBackground", colors.gray),
+    windowButtonForground=theme("windowButtonForground", colors.white),
 
+    welcomeBackground=theme("welcomeBackground", colors.cyan),
+    welcomeTopBar=theme("welcomeTopBar", colors.blue),
+    welcomeText=theme("welcomeText", colors.white),
+    welcomeForground=theme("welcomeForground", colors.white),
+}
 
 function dialog.showRunBox(basalt)
     local frame = basalt.getMainFrame()
-    local windowId, runFrame = wm.drawWindow(32, 5, 2, termhigh - 6, "Run", true, false, false)
+    local windowId, runFrame = wm.addDrgWindowFrame(32, 4, 2, termhigh - 5, "Run", true, false, false)
     runFrame.backgroud = colors.white
 
     runFrame:addLabel({
         text = "Open: ",
         x = 2,
-        y = 3,
-        foreground = colors.black,
+        y = 2,
+        foreground = dialogTheme.windowTextColor,
     })
 
     local input = runFrame:addInput({
         x = 8,
-        y = 3,
+        y = 2,
         width = 20,
         placeholder = "Run Program Here",
+        foreground = dialogTheme.userInputTextColor,
+        background = dialogTheme.userInputBackground,
     })
     
     local submitButton = runFrame:addButton({
         x = 29,
-        y = 3,
+        y = 2,
         width = 3,
         height = 1,
         text = "Run",
+        foreground = dialogTheme.windowButtonForground,
+        background = dialogTheme.windowButtonBackground,
     })
 
     submitButton:onClick(function(self, mouseButton, x, y)
@@ -56,19 +70,15 @@ function dialog.showRunBox(basalt)
 end
 
 function dialog.showPowerBox(basalt)
+    local termwid, termhigh = term.getSize()
     local frame = basalt.getMainFrame()
-    local powerFrame = wm.drawWindow(basalt, 20, 5, 5, termhigh - 17, true)
-    powerFrame.background = colors.cyan
+    local id, powerFrame = wm.addDrgWindowFrame(20, 5, 5, termhigh - 17, "Turn of computer", true)
+    powerFrame.background = dialogTheme.welcomeBackground
     local bottomBar = powerFrame:addFrame({
         width = 20,
         height = 1,
-        y = 5,
-        text = "",
-        background = colors.blue
-    })
-
-    powerFrame:addLabel({
-        text = "Turn off computer"
+        y = 4,
+        background = dialogTheme.welcomeTopBar
     })
     
     local cancelButton = bottomBar:addButton({
@@ -81,62 +91,67 @@ function dialog.showPowerBox(basalt)
 
     local shutdownButton = powerFrame:addButton({
         x = 3,
-        y = 3,
+        y = 2,
         width = 8,
         height = 1,
         background = colors.red,
         text = "Shutdown",
-    })
+    }):onClick(function()
+        os.shutdown()
+    end)
 
     local restartButton = powerFrame:addButton({
         x = 12,
-        y = 3,
+        y = 2,
         width = 7,
         background = colors.green,
         height = 1,
         text = "Restart",
-    })
+    }):onClick(function()
+        os.reboot()
+    end)
     cancelButton:onClick(function(self, mouseButton, x, y)
-        powerFrame.visible = false
-        powerFrame = null
+        powerFrame:destroy()
     end)
 end
+
 
 function dialog.showError(basalt, title, message) 
     local frame = basalt.getMainFrame()
     local dialog = frame:addDialog({
         boxWidth = 32,
         titleBackground = dialogTheme.windowTitleBar,
-        titleForeground = dialogTheme.white,
+        titleForeground = dialogTheme.windowTitleBarText,
         boxBackground = dialogTheme.windowBackground,
-        boxForeground = dialogTheme.black,
+        boxForeground = dialogTheme.windowTextColor,
     })
     dialog:alert(title, message)
 end
 
-function dialog.showInfo(basalt, title, message) 
+function dialog.showInfo(title, message)
+    local basalt = _G.desktopUIBasalt 
     local frame = basalt.getMainFrame()
     local dialogS = frame:addDialog({
         boxWidth = 32,
         titleBackground = dialogTheme.windowTitleBar,
-        titleForeground = dialogTheme.white,
+        titleForeground = dialogTheme.windowTitleBarText,
         boxBackground = dialogTheme.windowBackground,
-        boxForeground = dialogTheme.black,
+        boxForeground = dialogTheme.windowTextColor,
     })
     dialogS:alert(title, message)
 end
 
-function dialog.confirm(basalt, title, message) 
+function dialog.confirm(title, message) 
     local basalt = _G.desktopUIBasalt
     local frame = basalt.getMainFrame()
     local dialogN = frame:addDialog({
         boxWidth = 32,
         titleBackground = dialogTheme.windowTitleBar,
-        titleForeground = dialogTheme.white,
+        titleForeground = dialogTheme.windowTitleBarText,
         boxBackground = dialogTheme.windowBackground,
-        boxForeground = dialogTheme.black,
+        boxForeground = dialogTheme.windowTextColor,
     })
-    dialogN:confirm(title, message, unction(yes)
+    dialogN:confirm(title, message, function(yes)
         if yes then return true else return false end
     end)
 end

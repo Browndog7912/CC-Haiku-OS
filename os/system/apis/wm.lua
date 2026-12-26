@@ -1,18 +1,20 @@
 -- AuroraOS Window Manager
 local termwid, termhigh = term.getSize()
 local config = require("/system/apis/config")
+local event = require("/system/apis/event")
 local progenv = require("/system/apis/progenv")
 
 windoman = {}
 
 function theme(key, fallback)
     local systemConfig = config.getSystemConfig(false)
-    if systemConfig["apperance"][key] == nil then return fallback else return systemConfig["apperance"][key] end
+    local theme = config.getCurrentTheme()
+    if theme[key] == nil then return fallback else return theme[key] end
     return fallback
 end
 
 wmTheme = {
-    windowTitleBar=theme("windowTitleBar", colors.blue),
+    windowTitleBar=theme("windowTitleBar", colors.brown),
     windowTitleBarText=theme("windowTitleBarText", colors.white),
     windowCloseButton=theme("windowCloseButton", colors.red),
     windowMinimiseButton=theme("windowMinimiseButton", colors.yellow),
@@ -27,56 +29,6 @@ wmTheme = {
 function windoman.init()
     _G.windowFrames = {}
 
-end
-
-function runApp(program, basalt)
-    local frame = basalt.getMainFrame()
-    local appFrame = frame:addFrame({
-        width = termwid,
-        height = termhigh - 1
-    })
-
-    appFrame:addFrame({
-        width = termwid,
-        height = 1,
-        y = 1,
-        background = colors.blue
-    })
-
-    local closeButton = appFrame:addButton({
-        width = 1,
-        height = 1,
-        y = 1,
-        x = termwid,
-        text = "X",
-        background = colors.red
-    })
-
-    local prog = appFrame:addProgram({ x = 1, y = 2, width = termwid, height = termhigh - 2 })
-    prog:execute(program)
-    prog:onDone(function(self, ok, result)
-        --prog.stop()
-        appFrame.visible = false
-        appFrame = null
-    end)
-
-    prog:onError(function(self, err, trace)
-        if dialog then
-            dialog.showError(basalt, "App Crashed", "This app closed due to an error!")
-        end
-        status.text = "Child error: " .. tostring(err)
-    end)
-
-
-    closeButton:onClick(function(self, mouseButton, x, y)
-        --prog.stop()
-        for i = 0, 15 do
-            local color = 2^i
-            term.setPaletteColor(color, term.nativePaletteColor(color))
-        end
-        appFrame.visible = false
-        appFrame = null
-    end)
 end
 
 function windoman.drawWindowApplication(program, title, windowwidth, windowhight, windowx, windowy, processID, args)
@@ -102,9 +54,14 @@ function windoman.drawWindowApplication(program, title, windowwidth, windowhight
         background = wmTheme.windowCloseButton,
         foreground = wmTheme.windowCloseForground,
     })
+
     WindowCloseButton:onClick(function(self, mouseButton, x, y)
+        if not(processID == 0) or not(processID == nil) then
+            _G.procesesList[processID] = nil
+        end
         table.remove(_G.windowFrames, windowID)
         windowFrame:destroy()
+        event.dispatch("taskar.refreshTasks")
     end)
     
     local WindowMinimiseButton = windowFrame:addButton({
@@ -119,6 +76,8 @@ function windoman.drawWindowApplication(program, title, windowwidth, windowhight
     WindowMinimiseButton:onClick(function(self, mouseButton, x, y)
         windowFrame.visible = false
         _G.windowFrames[windowID]["showing"] = false
+        _G.windowFrames[windowID]["focus"] = false
+        event.dispatch("taskar.refreshTasks")
     end)
     local WindowTitle = windowFrame:addLabel({
         width = windowwidth - 2,
@@ -126,6 +85,7 @@ function windoman.drawWindowApplication(program, title, windowwidth, windowhight
         y = 1,
         x = 1,
         text = title,
+        foreground =  wmTheme.windowTitleBarText,
     })
     local WindowProgram = windowFrame:addProgram({
         x = 1,
@@ -155,26 +115,41 @@ function windoman.drawWindowApplication(program, title, windowwidth, windowhight
         end
     end)
     windowFrame:focus()
+    windowFrame:toFront()
+    pcall(function()if _G.wm_lastFocus then _G.windowFrames[_G.wm_lastFocus]["focus"] = false end end)
     table.insert(_G.windowFrames, { id = windowID, ["program"] = program, ["Title"] = title, ["windowframe"] = windowFrame, showing = true, elements = { WindowCloseButton, WindowMinimiseButton, WindowTitle, program }, ["processId"] = processID })
+    _G.windowFrames[windowID]["focus"] = true
+    _G.wm_lastFocus = windowID
+
+    return windowID
 end
 
 function windoman.show(id)
     local windowFrame = _G.windowFrames[id]["windowframe"]
     windowFrame.visible = true
+    windowFrame:toFront()
+    pcall(function()if _G.wm_lastFocus then _G.windowFrames[_G.wm_lastFocus]["focus"] = false end end)
     _G.windowFrames[id]["showing"] = true
+    _G.windowFrames[id]["focus"] = true
     windowFrame:focus()
+    _G.wm_lastFocus = id
+    event.dispatch("taskar.refreshTasks")
 end
 
 function windoman.close(id)
+    if _G.wm_lastFocus == id then _G.wm_lastFocus = nil end
     local windowFrame = _G.windowFrames[id]["windowframe"]
     table.remove(_G.windowFrames, windowID)
     windowFrame:destroy()
+    event.dispatch("taskar.refreshTasks")
 end
 
 function windoman.hideWindow(id)
+    _G.windowFrames[id]["showing"] = false
+    _G.windowFrames[id]["focus"] = false
     local windowFrame = _G.windowFrames[id]["windowframe"]
     windowFrame.visible = false
-    _G.windowFrames[windowID]["showing"] = false
+    event.dispatch("taskar.refreshTasks")
 end
 
 function windoman.setWindowTitle(id, title)
@@ -183,6 +158,18 @@ function windoman.setWindowTitle(id, title)
     local windowTitleElement = _G.windowFrames[id]["elements"][3]
     if windowTitleElement == nil then return nil end
     windowTitleElement.text = title
+    event.dispatch("taskar.refreshTasks")
+end
+
+
+function windoman.getTitle(id)
+    local windowTitleElement = _G.windowFrames[id]["elements"][3]
+    if windowTitleElement == nil then return nil end
+    return windowTitleElement.text
+end
+
+function windoman.getFocus(id)
+    return _G.windowFrames[id]["focus"]
 end
 
 
@@ -218,6 +205,7 @@ function windoman.drawWindow(fwidth, fheight, fx, fy, title, close, minimise, no
         y = 1,
         x = 1,
         text = title,
+        foreground = wmTheme.windowTitleBarText
     })
 
     if close then
@@ -260,6 +248,83 @@ function windoman.drawWindow(fwidth, fheight, fx, fy, title, close, minimise, no
 
     return windowID, windowFrame
 end 
+
+local function absoluteEventPosition(source, x, y)
+    local source_x, source_y = source:getAbsolutePosition()
+    return source_x + (tonumber(x) or 1) - 1,
+        source_y + (tonumber(y) or 1) - 1
+end
+
+function windoman.addDrgWindowFrame(fwidth, fheight, fx, fy, title, close, minimise, noclosework)
+    local basalt = _G.desktopUIBasalt
+    local frame = basalt.getMainFrame()
+    local dragWindow = frame:addFrame({
+        width = fwidth,
+        height = fheight,
+        x = fx,
+        y = fy,
+        background = wmTheme.windowTitleBar,
+        draggable = true,
+    })
+
+    local windowFrame = dragWindow:addFrame({
+        width = "{parent.width}",
+        height = "{parent.height - 1}",
+        x = 1,
+        y = 2,
+        background = wmTheme.windowBackground,
+    })
+
+    dragWindow:setDraggingMap({{x=1, y=1, width="full", height=1}})
+
+    local titleBar = dragWindow:addLabel({
+        width = fwidth,
+        height = 1,
+        y = 1,
+        text = title,
+    })
+    
+    if close then
+        local WindowCloseButton = dragWindow:addButton({
+            width = 1,
+            height = 1,
+            y = 1,
+            x = fwidth,
+            text = "X",
+            foreground = wmTheme.windowCloseForground,
+            background = wmTheme.windowCloseButton,
+        })
+        if not noclosework == true then
+            WindowCloseButton:onClick(function(self, mouseButton, x, y)
+                table.remove(_G.windowFrames, windowID)
+                dragWindow:destroy()
+            end)
+        end
+    end
+    if minimise then
+        local WindowMinimiseButton = dragWindow:addButton({
+            width = 1,
+            height = 1,
+            y = 1,
+            x = fwidth - 1,
+            text = string.char(22),
+            background = wmTheme.windowMinimiseButton,
+            foreground = wmTheme.windowMinimiseForground,
+        })
+
+        WindowMinimiseButton:onClick(function(self, mouseButton, x, y)
+            dragWindow.visible = false
+            _G.windowFrames[windowID]["showing"] = false
+        end)
+    end
+
+    
+    dragWindow:focus()
+    dragWindow:toFront()
+    table.insert(_G.windowFrames, { id = windowID, ["Title"] = title, ["windowframe"] = windowFrame, showing = true, elements = { nil, nil, WindowTitle, nil } })
+
+    return windowID, windowFrame
+end
 
 --[[function drawWindow(notbasalt, fwidth, fheight, fx, fy, fclosebutton)
     local basalt = _G.desktopUIBasalt

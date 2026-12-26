@@ -1,5 +1,3 @@
--- Beta intergration for "Aurora Store "
--- when i was still useing Aurora OS Nake
 local args = { ... }
 
 method = args[1]

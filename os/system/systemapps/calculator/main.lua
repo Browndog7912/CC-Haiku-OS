@@ -1,14 +1,15 @@
 -- /system/apps/calculator/main.lua
--- Compact keyboard- and mouse-driven calculator for BasaltOS (Hakiu OS).
-
---[[
-(from basalt os)
-MIT License
-Copyright (c) 2025 Pyroxenium
-]]
+-- Compact keyboard- and mouse-driven calculator for BasaltOS.
 
 local basalt = require("/apis/basalt")
 local calculator = require("calculator_logic")
+local config = require("/system/apis/config")
+local theme = require("/system/apis/theme")
+
+local appTheme = {
+    background=theme.getColor("windowBackground", colors.white),
+    foreground=theme.getColor("windowTextColor", colors.black),
+}
 
 
 local C = {
@@ -26,16 +27,16 @@ local C = {
 
 
 local main = basalt.getMainFrame()
-main:setBackground(C.background)
+main:setBackground(appTheme.background)
 
 
 local display = main:addInput({
     x=2, y=2, width="{parent.width - 3}", height=1,
     text="", placeholder="0",
     maxLength=128,
-    foreground=colors.black,
-    background=colors.white,
-    placeholderColor=C.black,
+    foreground=appTheme.foreground,
+    background=appTheme.background,
+    placeholderColor=appTheme.foreground,
 })
 
 local history_label = main:addLabel({

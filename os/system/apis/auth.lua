@@ -13,9 +13,16 @@ function authapi.login(username, password)
     if content["auth"]["users"][username] == nil then 
 		if username == "root" then
 			if password == defaultRootPassword then
-				_G.loginusername = "root"
-            	_G.loginuserDirectory = "/home/" .. username .. "/"
-            	return true
+				_G.os_session = {
+					username = content["auth"]["users"][username],
+					userdir = "/system/root/",
+					configPth = "/system/config",
+					activedir = false,
+					root = true,
+				}
+				_G.os_session_username = username
+				_G.os_login = true
+            	return "login"
 			else
 				return "incroect password"
 			end
@@ -24,9 +31,28 @@ function authapi.login(username, password)
 	end
     if not(content["auth"]["users"][username] == nil) then
         if content["auth"]["users"][username]["password"] == password then
-			_G.loginusername = content["auth"]["users"][username]
-            _G.loginuserDirectory = "/home/" .. username .. "/"
-            return true
+			if username == "root" then
+				_G.os_session = {
+					username = content["auth"]["users"][username],
+					userdir = "/system/root/",
+					configPth = "/system/config",
+					activedir = false,
+					root = true,
+				}
+				_G.os_session_username = username
+				_G.os_login = true
+            	return "login"
+			end
+			
+			_G.os_session = {
+				username = content["auth"]["users"][username],
+				userdir = "/home/" .. username .. "/",
+				configPth = "/home/" .. username .. "/config/",
+				activedir = false,
+			}
+			_G.os_session_username = username
+			_G.os_login = true
+            return "login"
         else
             return "incroect password"
         end
@@ -38,7 +64,7 @@ function authapi.useradd(username, password)
     if not file then return end
     local content = textutils.unserialise(file.readAll())
     file.close()
-
+	if content["auth"]["users"][username] == nil then else return "Aredy existing user" end
     content["auth"]["users"][username] = {
 		["username"] = username,
 		["displayName"] = username,
@@ -48,9 +74,13 @@ function authapi.useradd(username, password)
 	local file = fs.open("/system/config/users.config", "w")
     file.write(textutils.serialise(content))
     file.close()
+	return "Added User"
 end
 
 function authapi.userdel(username)
+	if username == "root" then
+		return "Can't delete root account"
+	end
     local file = fs.open("/system/config/users.config", "r")
     if not file then return end
     local content = textutils.unserialise(file.readAll())
@@ -64,7 +94,7 @@ function authapi.userdel(username)
     file.write(textutils.serialise(content))
     file.close()
 
-	return true 
+	return "deleted user" 
 end
 
 function authapi.changepass(username, password)
@@ -79,59 +109,33 @@ function authapi.changepass(username, password)
 	local file = fs.open("/system/config/users.config", "w")
     file.write(textutils.serialise(content))
     file.close()
+	return "Password Changed!"
+end
+
+function authapi.logout()
+    _G.os_login = false
+	_G.os_session = nil
+end
+
+function authapi.getSessionUsername()
+	if _G.os_session == nil then return nil end
+	if _G.os_session.username == nil then return nil end
+	return _G.os_session.username
+end
+
+function authapi.getCurentUserDir()
+	if _G.os_session == nil then return nil end
+	if _G.os_session.userdir == nil then return nil end
+	return _G.os_session.userdir
+end
+
+
+function authapi.getCurentUserCfgPth()
+	if _G.os_session == "/errorcfg/" then return nil end
+	if _G.os_session.configPth == "/errorcfg/" then return nil end
+	return _G.os_session.configPth
 end
 
 
 
 return authapi
---[[
-    function login(username, password)
-	if _G.loginMode == false then
-		return true
-	end
-	if fs.exists(_G.userData..username..".db") then
-		local userfile = fs.open(_G.userData.."/"..username..".db", "r")
-		userdata = userfile.readLine()
-		userfile.close()
-		if password == userdata then
-			_G.oslogin = username
-			_G.ospass = password
-			_G.osisallowed = true
-			_G.osisadmin = true
-
-			_G.loginuserDirectory = _G.userHomeData .. username .. "/"
-
-			return true
-		end
-	end
-	return false
-end
-
--- make user
-function useradd(username, password)
-	if fs.exists(_G.userData..username..".db") then return "user aredy exists" end
-	local userfile = fs.open(_G.userData.."/"..username..".db","w")
-	userfile.writeLine(password)
-	userfile.close()
-	return "user was added!"
-end
--- delete user
-function userdel(username)
-	if fs.exists(_G.userData.."/"..username..".db") ~= true then
-		return "user douse not exist"
-	end
-
-	fs.delete(_G.userData.."/"..username..".db") return "user was deleted!"
-end
--- change password
-function passwd(username, password)
-	if fs.exists(_G.userData.."/"..username..".db") ~= true then
-		return "user douse not exist"
-	end
-
-	fs.delete(_G.userData.."/"..username..".db")
-	local tf = fs.open(_G.userData.."/"..username..".db","w")
-	tf.writeLine(password)
-	tf.close()
-	return "user password was changed"
-end]]

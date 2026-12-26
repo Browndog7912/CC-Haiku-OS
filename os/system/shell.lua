@@ -52,7 +52,7 @@ end
 
 local bExit = false
 local sDir = parentShell and parentShell.dir() or ""
-local sPath = parentShell and parentShell.path() or ".:/rom/programs"
+local sPath = parentShell and parentShell.path() or ".:/rom/programs" or ".:/system/"
 local tAliases = parentShell and parentShell.aliases() or {}
 local tCompletionInfo = parentShell and parentShell.getCompletionInfo() or {}
 local tProgramStack = {}
@@ -736,7 +736,7 @@ else
         write("$ ")
         term.setTextColour(textColour)
     end
-
+    
     -- "shell"
     -- Print the header
     term.setBackgroundColor(bgColour)

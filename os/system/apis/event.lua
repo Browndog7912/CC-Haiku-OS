@@ -1,10 +1,6 @@
 -- /system/core/event.lua
 -- Event system: Event bus for system-wide event handling
 
--- from Basalt OS 
--- MIT License
--- Copyright (c) 2025 Pyroxenium
-
 local event = {}
 
 function event.init()

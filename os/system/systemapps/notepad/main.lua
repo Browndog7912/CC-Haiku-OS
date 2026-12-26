@@ -47,10 +47,20 @@ local function toolbarButton(x, width, text, callback)
     return button
 end
 
-
 toolbarButton(2, 4, "New", newDocument)
 toolbarButton(7, 4, "Open", openDocument)
 toolbarButton(12, 4, "Save", saveDocument)
 toolbarButton(17, 7, "Save As", saveAs)
+
+local text = main:addTextBox({
+    x = 1,
+    y = 2,
+    width = basalt.fill(),
+    height = basalt.fill(),
+    text = "",
+    background = colorsTheme.background,
+    foreground = colorsTheme.foreground,
+})
+
 
 basalt.run()

@@ -1,7 +1,22 @@
 -- Add StartMenu
 local wm = require("/system/apis/wm")
 local process = require("/system/apis/process")
+local event = require("/system/apis/event")
 local dialog = require("/system/apis/dialog")
+local theme = require("/system/apis/theme")
+local auth = require("/system/apis/auth")
+
+local myTheme = {
+    primary=theme.getColor("primary", colors.blue),
+    primaryForg=theme.getColor("primaryForg", colors.white),
+    text=theme.getColor("windowTextColor", colors.white),
+    success=theme.getColor("success", colors.green), --theme("success", colors.green), -- success
+    danger=theme.getColor("danger", colors.red), --theme("danger", colors.red), -- danger
+    startMenuBackg=theme.getColor("startMenuBackg", colors.blue),
+    startMenuForg=theme.getColor("startMenuForg", colors.white),
+    startMenuListBackg=theme.getColor("startMenuListBackg", colors.white),
+    startMenuListForg=theme.getColor("startMenuListForg", colors.black),
+}
 
 local termwid, termhigh = term.getSize()
 local startMenu = nil
@@ -36,12 +51,8 @@ end
 
 function startmenu.pressStartButton(basalt)
     local frame = basalt.getMainFrame()
-    local animation = basalt.use("animation")
-    local toast = frame:addToast({
-        duration = 2,
-        maxWidth = 24,
-    })
 
+    local animation = basalt.use("animation")
     if _G.desktopStartMenuIsOpen == true then
         local startFrame = startMenu
         _G.desktopStartMenuIsOpen = false
@@ -61,7 +72,7 @@ function startmenu.closeStartMenu(basalt)
         local startFrame = startMenu
         _G.desktopStartMenuIsOpen = false
         isOpen = false
-
+        event.dispatch("startmenu.close")
         startFrame:animate({x=1, y=termhigh + 1}, 0.15, "easeIn", function()
             startFrame:destroy()
         end)
@@ -78,16 +89,23 @@ function startmenu.openStartMenu(basalt)
         y = termhigh + 1,
         width = 29,
         height = 15,
-        background = colors.blue
+        background = myTheme.startMenuBackg
     })  
+    startMenu:toFront()
+    event.dispatch("startmenu.open")
     startMenu:animate({x=1, y=termhigh - 15}, 0.15, "easeIn", function()
     end)
     _G.desktopStartMenuIsOpen = true
 
+
     local startMenuPrograms = startMenu:addList({
-        height = 10,
+        height = 9,
         y = 3,
-        items = startmenu.getTableKeys(startmenu.getStartMenuProg())
+        items = startmenu.getTableKeys(startmenu.getStartMenuProg()),
+        selectionBackground = myTheme.primary,
+        selectionForeground = myTheme.primaryForg,
+        foreground = myTheme.startMenuListForg,
+        background = myTheme.startMenuListBackg,
     })
 
     local startMenuSidebar = startMenu:addList({
@@ -95,18 +113,36 @@ function startmenu.openStartMenu(basalt)
         x = 17,
         y = 3,
         items = { "Files", "Documents", "Pictures", "Music", "Computer", "Control Panel", "Run" },
+        selectionBackground = myTheme.primary,
+        selectionForeground = myTheme.primaryForg,
+        foreground = myTheme.startMenuListForg,
+        background = myTheme.startMenuListBackg,
     })
 
     local powerButton = startMenu:addButton({
         text = "Power",
         height = 1,
         width = 5,
+        background = colors.red,
+        foreground = colors.white,
         x = 23,
         y = 14,
     })
 
+    local allApplicationsBTN = startMenu:addButton({
+        text = "All Programs >",
+        background = myTheme.startMenuListBackg,
+        foreground = myTheme.startMenuListForg,
+        height = 1,
+        width = 16,
+        x = 1,
+        y = 12,
+    })
+
     local logoutButton = startMenu:addButton({
         text = "Logout",
+        background = colors.yellow,
+        foreground = colors.black,
         height = 1,
         width = 6,
         x = 16,
@@ -114,7 +150,7 @@ function startmenu.openStartMenu(basalt)
     })
 
     local accountLogo = startMenu:addLabel({
-        text = "root",
+        text = tostring(_G.os_session_username),
         height = 1,
         width = 6,
         x = 2,
@@ -122,38 +158,22 @@ function startmenu.openStartMenu(basalt)
     })
 
     startMenuPrograms:onSelect(function(_, _, item)
-
-        --local startMenuPrograms = startmenu.getStartMenuProg()
-        --startmenu.closeStartMenu(basalt)
-        --if startMenuPrograms[item.value] == nil then return end
-
-        --local fileg = fs.open(startMenuPrograms[item.value], "r")
-        --local textg = fileg.readAll()
-        ---local progdata = textutils.unserialise(tostring(textg))
-        --fileg.close()
-
-        --if progdata["exe"] == nil then return end
-
+        startmenu.closeStartMenu(basalt)
         process.startWindowProcess(item.value)
+    end)
 
-        --[[if item.value == "shell" then
-            wm.runApp("/system/shell.lua", basalt)
+    allApplicationsBTN:onClick(function()
+        if allApplicationsBTN.text == "< Pinned Program" then
+            allApplicationsBTN.text = "All Programs >"
+            startMenuPrograms.items = startmenu.getTableKeys(startmenu.getStartMenuProg())
+            return
         end
-        if item.value == "control panel" then
-            wm.runApp("/system/systemprograms/cpl/main.lua", basalt)
+
+        if allApplicationsBTN.text == "All Programs >" then
+            allApplicationsBTN.text = "< Pinned Program"
+            startMenuPrograms.items = startmenu.getTableKeys(config.getInstalledApps())
         end
-        if item.value == "run" then
-            dialog.showRunBox(basalt)
-        end
-        if item.value == "calculator" then
-            wm.runApp("/programs/calculator/main.lua", basalt)
-        end
-        if item.value == "notepad" then
-            wm.runApp("/programs/notepad/main.lua", basalt)
-        end
-        if item.value == "calendar" then
-            wm.runApp("/programs/calendar/main.lua", basalt)
-        end]]
+
     end)
 
     startMenuSidebar:onSelect(function(_, _, item)
@@ -166,15 +186,17 @@ function startmenu.openStartMenu(basalt)
             --wm.runApp("/system/shell.lua", basalt)
         end
         if item.value == "Control Panel" then
+            process.startWindowProcess("control panel")
             --wm.runApp("/system/systemprograms/cpl/main.lua", basalt)
         end
     end)
 
     logoutButton:onClick(function(_, _, item)
-        dialog.logoutofuser()
+        
     end)
 
     powerButton:onClick(function(_, _, item)
+        startmenu.closeStartMenu(basalt)
         dialog.showPowerBox(basalt)
     end)
 end

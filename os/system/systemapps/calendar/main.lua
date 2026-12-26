@@ -1,12 +1,6 @@
 -- /system/apps/calendar/main.lua
 -- Compact offline monthly calendar for BasaltOS.
 
---[[
-(from basalt os)
-MIT License
-Copyright (c) 2025 Pyroxenium
-]]
-
 local basalt = require("/apis/basalt")
 local calendar = require("calendar_logic")
 local config = require("/system/apis/config")
@@ -18,21 +12,23 @@ local MonthNames = {
 }
 local Weekdays = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
 
-local function theme(key, fallback)
+function theme(key, fallback)
+    local theme = config.getCurrentTheme()
+    if theme[key] == nil then return fallback else return theme[key] end
     return fallback
 end
 
 local appTheme = {
-    background=theme("menu_bg", colors.white),
-    foreground=theme("menu_fg", colors.black),
-    muted=theme("menu_muted", colors.gray),
-    surface=theme("surface", colors.lightGray),
+    background=theme("windowBackground", colors.white),
+    foreground=theme("windowTextColor", colors.black),
+    muted=theme("windowsSecondaryText", colors.gray),
+    surface=theme("windowSurfaceColor", colors.lightGray),
     primary=colors.purple,
-    text=theme("text", colors.white),
-    success=theme("success", colors.green),
-    danger=theme("danger", colors.red),
-    border=theme("border", colors.gray),
-    pressed=theme("btn_clicked", colors.cyan),
+    text=theme("windowTextColor", colors.white),
+    success=colors.green, --theme("success", colors.green), -- success
+    danger=colors.red, --theme("danger", colors.red), -- danger
+    border=colors.gray, --theme("border", colors.gray), --border
+    pressed=colors.cyan, --theme("btn_clicked", colors.cyan), -- btn_clicked
 }
 
 local now = os.date("*t")

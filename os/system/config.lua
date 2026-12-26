@@ -1,5 +1,4 @@
 -- OS CONFIG SCRIPT
--- This is a bit old!
 args = {...}
 
 selection = args[1]
