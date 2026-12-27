@@ -1,18 +1,13 @@
 local termwid, termhigh = term.getSize()
 local startmenu = require("/system/apis/startmenu")
 local config = require("/system/apis/config")
+local theme = require("/system/apis/theme")
 local process = require("/system/apis/process")
 local wm = require("/system/apis/wm")
 local event = require("/system/apis/event")
 local taskbar = {}
 
 function taskbar.init() end
-
-function theme(key, fallback)
-    local theme = config.getCurrentTheme()
-    if theme[key] == nil then return fallback else return theme[key] end
-    return fallback
-end
 
 local colors = {
     taskbarColor = colors.blue,
@@ -21,12 +16,12 @@ local colors = {
 }
 
 tbcolors = {
-    taskbarColor=theme("taskbarBackground", colors.blue),
-    startButtonColor=theme("startButtonBackground", colors.green),
-    clockButtonColor=theme("taskbarClockBackground", colors.cyan),
+    taskbarColor=theme.getColor("taskbarBackground", colors.blue),
+    startButtonColor=theme.getColor("startButtonBackground", colors.green),
+    clockButtonColor=theme.getColor("taskbarClockBackground", colors.cyan),
     -- Forground
-    startButtonForground=theme("startButtonForground", colors.white),
-    taskbarClockForground=theme("taskbarClockForground", colors.white),
+    startButtonForground=theme.getColor("startButtonForground", colors.white),
+    taskbarClockForground=theme.getColor("taskbarClockForground", colors.white),
 }
 
 function taskbar.displayTaskbar(basalt)

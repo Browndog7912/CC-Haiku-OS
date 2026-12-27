@@ -3,7 +3,8 @@ processAPI = {}
 local wm = require("/system/apis/wm")
 local config = require("/system/apis/config")
 local event = require("/system/apis/event")
-local termx, termy = _G.termsizex, _G.termsizey
+local termx = _G.termsizex
+local termy = _G.termsizey
 function processAPI.init()
     _G.procesesList = {}
     -- How the values are layed out 

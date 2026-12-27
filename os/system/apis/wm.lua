@@ -3,26 +3,20 @@ local termwid, termhigh = term.getSize()
 local config = require("/system/apis/config")
 local event = require("/system/apis/event")
 local progenv = require("/system/apis/progenv")
+local theme = require("/system/apis/theme")
 
 windoman = {}
 
-function theme(key, fallback)
-    local systemConfig = config.getSystemConfig(false)
-    local theme = config.getCurrentTheme()
-    if theme[key] == nil then return fallback else return theme[key] end
-    return fallback
-end
-
 wmTheme = {
-    windowTitleBar=theme("windowTitleBar", colors.brown),
-    windowTitleBarText=theme("windowTitleBarText", colors.white),
-    windowCloseButton=theme("windowCloseButton", colors.red),
-    windowMinimiseButton=theme("windowMinimiseButton", colors.yellow),
-    windowMaximizeButton=theme("windowMaximizeButton", colors.green),
-    windowMinimiseForground=theme("windowMinimiseForground", colors.black),
-    windowMaximizeForground=theme("windowMaximizeForground", colors.white),
-    windowMaximizeForground=theme("windowCloseForground", colors.white),
-    windowBackground=theme("windowBackground", colors.white)
+    windowTitleBar=theme.getColor("windowTitleBar", colors.brown),
+    windowTitleBarText=theme.getColor("windowTitleBarText", colors.white),
+    windowCloseButton=theme.getColor("windowCloseButton", colors.red),
+    windowMinimiseButton=theme.getColor("windowMinimiseButton", colors.yellow),
+    windowMaximizeButton=theme.getColor("windowMaximizeButton", colors.green),
+    windowMinimiseForground=theme.getColor("windowMinimiseForground", colors.black),
+    windowMaximizeForground=theme.getColor("windowMaximizeForground", colors.white),
+    windowMaximizeForground=theme.getColor("windowCloseForground", colors.white),
+    windowBackground=theme.getColor("windowBackground", colors.white)
 }
 
 

@@ -2,35 +2,30 @@
 local termwid, termhigh = term.getSize()
 local wm = require("/system/apis/wm")
 local config = require("/system/apis/config")
+local theme = require("/system/apis/theme")
 dialog = {}
 
-function theme(key, fallback)
-    local theme = config.getCurrentTheme()
-    if theme[key] == nil then return fallback else return theme[key] end
-    return fallback
-end
-
 dialogTheme = {
-    windowTitleBar=theme("windowTitleBar", colors.blue),
-    windowTitleBarText=theme("windowTitleBarText", colors.white),
-    windowCloseButton=theme("windowCloseButton", colors.red),
-    windowMinimiseButton=theme("windowMinimiseButton", colors.yellow),
-    windowMaximizeButton=theme("windowMaximizeButton", colors.green),
-    windowMinimiseForground=theme("windowMinimiseForground", colors.black),
-    windowMaximizeForground=theme("windowMaximizeForground", colors.white),
-    windowMaximizeForground=theme("windowCloseForground", colors.white),
-    windowBackground=theme("windowBackground", colors.white),
-    windowTextColor=theme("windowTextColor", colors.black),
-    userInputBackground=theme("userInputBackground", colors.gray),
-    userInputTextColor=theme("userInputTextColor", colors.white),
-    userInputPlaceholder=theme("userInputPlaceholder", colors.white),
-    windowButtonBackground=theme("windowButtonBackground", colors.gray),
-    windowButtonForground=theme("windowButtonForground", colors.white),
+    windowTitleBar=theme.getColor("windowTitleBar", colors.blue),
+    windowTitleBarText=theme.getColor("windowTitleBarText", colors.white),
+    windowCloseButton=theme.getColor("windowCloseButton", colors.red),
+    windowMinimiseButton=theme.getColor("windowMinimiseButton", colors.yellow),
+    windowMaximizeButton=theme.getColor("windowMaximizeButton", colors.green),
+    windowMinimiseForground=theme.getColor("windowMinimiseForground", colors.black),
+    windowMaximizeForground=theme.getColor("windowMaximizeForground", colors.white),
+    windowMaximizeForground=theme.getColor("windowCloseForground", colors.white),
+    windowBackground=theme.getColor("windowBackground", colors.white),
+    windowTextColor=theme.getColor("windowTextColor", colors.black),
+    userInputBackground=theme.getColor("userInputBackground", colors.gray),
+    userInputTextColor=theme.getColor("userInputTextColor", colors.white),
+    userInputPlaceholder=theme.getColor("userInputPlaceholder", colors.white),
+    windowButtonBackground=theme.getColor("windowButtonBackground", colors.gray),
+    windowButtonForground=theme.getColor("windowButtonForground", colors.white),
 
-    welcomeBackground=theme("welcomeBackground", colors.cyan),
-    welcomeTopBar=theme("welcomeTopBar", colors.blue),
-    welcomeText=theme("welcomeText", colors.white),
-    welcomeForground=theme("welcomeForground", colors.white),
+    welcomeBackground=theme.getColor("welcomeBackground", colors.cyan),
+    welcomeTopBar=theme.getColor("welcomeTopBar", colors.blue),
+    welcomeText=theme.getColor("welcomeText", colors.white),
+    welcomeForground=theme.getColor("welcomeForground", colors.white),
 }
 
 function dialog.showRunBox(basalt)
@@ -163,7 +158,7 @@ function dialog.showFilePicker(title, message)
     wm.drawWindow(32, 20, 5, 5, 5, "Dialog", true, false, false)
 end
 
-function dialog.askPrompt(basalt, title, message)
+function dialog.askPrompt(basalt, title, message, yescallback, nocallback)
     local frame = basalt.getMainFrame()
     local askPromptDialog = frame:addDialog({
             boxWidth = 32,
@@ -173,9 +168,11 @@ function dialog.askPrompt(basalt, title, message)
         })
         askPromptDialog:confirm(title, message, function(yes)
             if yes == true then
-                return true
+                pcall(yescallback)
+                return
             end
-            return false
+            pcall(nocallback)
+            return
         end)
         askPromptDialog:focus()
 end

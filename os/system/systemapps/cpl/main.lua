@@ -1,6 +1,7 @@
 local basalt = require("/apis/basalt")
 local main = basalt.getMainFrame()
 local config = require("/system/apis/config")
+local dialog = require("/system/apis/dialog")
 local theme = require("/system/apis/theme")
 
 colorpal = {
@@ -423,13 +424,40 @@ function createUsersPage()
     local list = content:addList({
         x = 2,
         y = 3,
-        width = "{parent.width - 2}",
-        height = basalt.fill(),
+        width = "{parent.width - 3}",
+        height = 12,
         items = usersList,
         background = colorpal.surfaceback,
         foreground = colorpal.surfaceforg,
         selectionBackground = colorpal.primary,
         selectionForeground = colorpal.primaryForg,
+    })
+    local removeButton = content:addButton({
+        x = "{parent.width - 9}",
+        y = 16,
+        height = 1,
+        text = "Remove",
+        width = 8,
+    }):onClick(function()
+        dialog.askPrompt(basalt, "Are you sure?", "Do you want to remove this user? User data will not be removed!", function() 
+            local auth = require("/system/apis/auth")
+            local result = auth.userdel(list:getSelectedItem())
+            dialog.showError(basalt, "User Deleted or not", result)
+        end, function() end)
+    end)
+    local removeButton = content:addButton({
+        x = "{parent.width - 15}",
+        y = 16,
+        height = 1,
+        text = "Add",
+        width = 5,
+    })
+    local removeButton = content:addButton({
+        x = "{parent.width - 24}",
+        y = 16,
+        height = 1,
+        text = "Modify",
+        width = 8,
     })
 end
 

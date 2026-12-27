@@ -1,16 +1,11 @@
 local args = { ... }
-local kernalmain = require("/system/main")
+local kernalmain = require("/system/apis-register")
 local event = require("/system/apis/event")
 local config = require("/system/apis/config")
-
-function theme(key, fallback)
-    local theme = config.getCurrentTheme()
-    if theme[key] == nil then return fallback else return theme[key] end
-    return fallback
-end
+local theme = require("/system/apis/theme")
 
 desktopTheme = {
-    desktopBackground=theme("desktopBackground", colors.lightBlue),
+    desktopBackground=theme.getColor("desktopBackground", colors.lightBlue),
 }
 
 local termwid, termhigh = term.getSize()

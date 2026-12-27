@@ -297,7 +297,7 @@ function config.initUsersConfig()
         file.close()
     end
 
-    _G.systemConfigPath = fs.combine(auth.getCurentUserCfgPth(), "system.config")
+    _G.systemConfigPath = fs.combine(auth.getCurentUserCfgPth(), "settings.config")
     _G.userConfigPath = auth.getCurentUserDir() .. "config/settings.config"
 end
 
@@ -464,20 +464,11 @@ function config.getAllThemes()
 end
 
 function config.getTheme(configItem)
-    local allThemes = config.getAllThemes()
-    for i = 1, #allThemes do
-        if allThemes[i].name == configItem then
-            return allThemes[i]
-        end
-    end
     return nil
 end
 
 function config.getCurrentTheme()
-    configS = config.getSystemConfig()
-    if configS["apperance"].theme == nil then return nil end
-    local theme = config.getTheme(configS["apperance"].theme)
-    return theme
+return nil
 end
 
 --(config["apperance"].theme
