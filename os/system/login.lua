@@ -29,7 +29,7 @@ if username == nil or username == "" or password == nil or password == "" then
 end
 
 -- Now Login
-local newLogin = false -- if this is a new login, (if shell is not running) aka if it was ran when system was booted up
+local newLogin = _G.firstLogin -- if this is a new login, (if shell is not running) aka if it was ran when system was booted up
 local userData = {} -- This is the data for the user
 
 if _G.login == nil then
@@ -40,8 +40,12 @@ local result = auth.login(username, password)
 if result == true then
 	-- The pasword is correct
 	print("Access Granted")
+	if newLogin then
+		_G.firstLogin = false
+		shell.run("/system/shell.lua")
+	end
 else 
 	-- The password is incorrect
-	print("Access Denied") end
+	print("Access Denied")
 end
 return result
