@@ -9,7 +9,7 @@ local fileList = {
         {"/system/screenfetch.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/screenfetch.lua"},
         {"/system/restart.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/restart.lua"},
         {"/system/newtab.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/newtab.lua"},
-        {"/system/main.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/main.lua"},
+        {"/system/apis-register.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/apis-register.lua"},
         {"/system/login.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/login.lua"},
         {"/system/gist.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/gist.lua"},
         {"/system/config.lua", "https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/os/system/config.lua"},
