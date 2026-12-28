@@ -70,7 +70,7 @@ end
 
 -- Load Shell Alias
 -- Will be put into modifyable lua file
-shell.setAlias("passwd","/system/passwd.lua")
+--[[shell.setAlias("passwd","/system/passwd.lua")
 
 shell.setAlias("bash","/system/shell.lua")
 shell.setAlias("shell","/system/shell.lua")
@@ -90,7 +90,7 @@ shell.setAlias("sudo","/system/sudo.lua")
 shell.setAlias("calc","/system/calc.lua")
 shell.setAlias("clock","/system/clock.lua")
 shell.setAlias("apt","/system/bin/apt.lua")
-shell.setAlias("music","/system/music.lua")
+shell.setAlias("music","/system/music.lua")]]
 
 if fs.exists("/apis/basalt.lua") == false then
     errorHandler("Basalt API is Missing, system cannot continue!")
@@ -99,9 +99,6 @@ end
 function init()
     clearScreen()
     local main = require("/system/apis-register")
-    if args[1] == "--shell" then
-        shell.run("/system/shell.lua")
-    end
     if args[1] == "--recovery" then
         os.reboot()
     end
@@ -110,6 +107,16 @@ function init()
     local config = require("/system/apis/config")
     config.initCfg()
     main.registerApis()
+    term.setTextColor(colors.white)
+    if args[1] == "--shell" then
+        _G.firstLogin = true
+        print(" ")
+        print(os.version())
+        print(" ")
+        shell.run("/system/login.lua")
+        sleep(1)
+        os.reboot()
+    end
     sleep(1)
     shell.run(_G.os_authsys)
 end
@@ -118,6 +125,10 @@ local ok, err = xpcall(function()
     init()
 end, errorHandler)
 
-
-errorHandler("The Computer crashed or was terminated")
+while true do
+    sleep(1)
+    shell.run(_G.os_authsys)
+end
+print("Goodbye")
+sleep(1)
 os.reboot()
