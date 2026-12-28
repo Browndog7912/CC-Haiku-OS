@@ -39,9 +39,11 @@ which program to run:
 @module[module] shell
 @changed 1.103.0 Added support for hashbangs.
 ]]
-
+if term.current() then
+    shell.exit()
+end
 local make_package = dofile("rom/modules/main/cc/require.lua").make
-
+local productName = "hos"
 local multishell = multishell
 local parentShell = shell
 local parentTerm = term.current()
@@ -52,7 +54,7 @@ end
 
 local bExit = false
 local sDir = parentShell and parentShell.dir() or ""
-local sPath = parentShell and parentShell.path() or ".:/rom/programs" or ".:/system/"
+local sPath = ".:/system/bin:/rom/programs/"
 local tAliases = parentShell and parentShell.aliases() or {}
 local tCompletionInfo = parentShell and parentShell.getCompletionInfo() or {}
 local tProgramStack = {}
@@ -76,7 +78,7 @@ local exception = require "cc.internal.exception"
 -- Colours
 local promptColour, textColour, bgColour
 if term.isColour() then
-    promptColour = colours.green
+    promptColour = colours.white
     textColour = colours.white
     bgColour = colours.black
     pathColor = colors.blue
@@ -408,6 +410,74 @@ function shell.resolveProgram(command)
     return nil
 end
 
+-- Command for checking if this os is HaikuOS
+function shell.isHos()
+    return true
+end
+
+function shell.hosVersion()
+    return "1.0.0-alpha", 1.0
+end
+
+function shell.shutdown()
+    os.unloadAPI("help")
+    os.unloadAPI("window")
+    os.unloadAPI("textutils")
+    os.unloadAPI("settings")
+    os.unloadAPI("redstone")
+    os.unloadAPI("rednet")
+    os.unloadAPI("peripheral")
+    os.unloadAPI("disk")
+    os.unloadAPI("parallel")
+    os.unloadAPI("paintutils")
+    os.unloadAPI("keys")
+    os.unloadAPI("gps")
+    os.unloadAPI("fs")
+    os.unloadAPI("config")
+    os.unloadAPI("colors")
+    sleep(1)
+    os.shutdown()
+end
+
+function shell.reboot()
+    os.unloadAPI("help")
+    os.unloadAPI("window")
+    os.unloadAPI("textutils")
+    os.unloadAPI("settings")
+    os.unloadAPI("redstone")
+    os.unloadAPI("rednet")
+    os.unloadAPI("peripheral")
+    os.unloadAPI("disk")
+    os.unloadAPI("parallel")
+    os.unloadAPI("paintutils")
+    os.unloadAPI("keys")
+    os.unloadAPI("gps")
+    os.unloadAPI("fs")
+    os.unloadAPI("config")
+    os.unloadAPI("colors")
+    sleep(1)
+    os.reboot()
+end
+
+function shell.reboot()
+    os.unloadAPI("help")
+    os.unloadAPI("window")
+    os.unloadAPI("textutils")
+    os.unloadAPI("settings")
+    os.unloadAPI("redstone")
+    os.unloadAPI("rednet")
+    os.unloadAPI("peripheral")
+    os.unloadAPI("disk")
+    os.unloadAPI("parallel")
+    os.unloadAPI("paintutils")
+    os.unloadAPI("keys")
+    os.unloadAPI("gps")
+    os.unloadAPI("fs")
+    os.unloadAPI("config")
+    os.unloadAPI("colors")
+    sleep(1)
+    os.reboot()
+end
 --- Return a list of all programs on the [path][`shell.path`].
 --
 -- @tparam[opt] boolean include_hidden Include hidden files. Namely, any which
@@ -735,7 +805,7 @@ else
     local function show_prompt()
         term.setBackgroundColor(bgColour)
         term.setTextColour(colors.purple)
-        write("root@hos")
+        write(string.sub(_G.os_session_username, 1, 4).."@"..string.sub(productName, 1, 3))
         term.setTextColour(colors.white)
         write(":")
         term.setTextColour(colors.blue)

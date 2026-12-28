@@ -37,7 +37,7 @@ if _G.login == nil then
 end
 
 local result = auth.login(username, password)
-if result == true then
+if result == "login" then
 	-- The pasword is correct
 	print("Access Granted")
 	if newLogin then
