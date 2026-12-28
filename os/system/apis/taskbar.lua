@@ -25,6 +25,7 @@ tbcolors = {
 }
 
 function taskbar.displayTaskbar(basalt)
+    _G.taskbar_api_no_taskbar = false
     local taskbarYPos = termhigh
 
     local frame = basalt.getMainFrame()
@@ -86,11 +87,15 @@ function taskbar.displayTaskbar(basalt)
     taskbar.refreshTasks()
 
     event.on("taskar.refreshTasks", function()
-        taskbar.refreshTasks()
+        if _G.taskbar_api_no_taskbar == true then return else
+            taskbar.refreshTasks()
+        end
     end)
 
     event.on("startmenu.open", function()
-        _G.taskbarapi_taskbar:toFront()
+        if _G.taskbar_api_no_taskbar == true then return else
+            _G.taskbarapi_taskbar:toFront()
+        end
     end)
 
     clockButton:onClick(function(self, mouseButton, x, y)
@@ -101,7 +106,7 @@ end)
 end
 
 function taskbar.refreshTasks()
-    
+    if _G.taskbar_api_no_taskbar == true then return end
     _G.taskbar_tasklist = _G.taskbarapi_taskbar:addRow({
         width = "{parent.width - 12}",
         height = 1,
@@ -147,6 +152,13 @@ function taskbar.refreshTasks()
     end
 
 
+end
+
+function taskbar.closeTaskbar() 
+    event.clear("taskar.refreshTasks")
+    event.clear("startmenu.open")
+    _G.taskbar_api_no_taskbar = true
+    _G.taskbarapi_taskbar:destroy()
 end
 
 return taskbar

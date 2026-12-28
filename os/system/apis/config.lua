@@ -15,36 +15,6 @@ defaultConfig = {
     
     ["apperance"] = {
         ["theme"] = "Classic",
-        ["windowTitleBar"] = colors.blue,
-        ["windowTitleBarText"] = colors.white,
-        ["windowCloseButton"] = colors.red,
-        ["windowMinimiseButton"] = colors.yellow,
-        ["windowMaximizeButton"] = colors.green,
-        ["windowMinimiseForground"] = colors.black,
-        ["windowMaximizeForground"] = colors.white,
-        ["windowCloseForground"] = colors.white,
-
-        -- Taskbar
-        ["taskbarBackground"] = colors.blue,
-        ["taskbarClockBackground"] = colors.cyan,
-        ["taskbarClockForground"] = colors.white,
-        ["taskbarProcessBackground"] = colors.cyan,
-        ["taskbarProcessForground"] = colors.white,
-        ["startButtonBackground"] = colors.green,
-        ["startButtonForground"] = colors.white,
-
-        -- Applications
-        --["darktheme"] = false,
-        ["windowBackground"] = colors.white,
-        ["windowButtonBackground"] = colors.gray,
-        ["windowButtonForground"] = colors.white,
-        ["windowSurfaceColor"] = colors.gray,
-        ["windowSurfaceTextColor"] = colors.white,
-
-        -- Context Menu
-        ["contextBackgroundColor"] = colors.gray,
-        ["contextTextColor"] = colors.white,
-        ["contextInactiveColor"] = colors.lightGray,
     },
     ["desktop"] = {
         ["desktopWallpaperFile"] = "/wallpaper.nfp",
@@ -56,11 +26,10 @@ defaultConfig = {
     ["startmenu"] = {
         ["pinned"] = {
             "notepad",
-            "terminal",
+            "shell",
             "calculator",
             "calender",
             "cpl",
-            "paint"
         }
     },
     ["filetypes"] = {
@@ -102,38 +71,6 @@ kernalDefaultConfig = {
 defaultUserConfig = {
     ["apperance"] = {
         ["theme"] = "Classic",
-        ["windowTitleBar"] = colors.blue,
-        ["windowTitleBarText"] = colors.white,
-        ["windowCloseButton"] = colors.red,
-        ["windowMinimiseButton"] = colors.yellow,
-        ["windowMaximizeButton"] = colors.green,
-        ["windowMinimiseForground"] = colors.black,
-        ["windowMaximizeForground"] = colors.white,
-        ["windowCloseForground"] = colors.white,
-
-        -- Taskbar
-        ["taskbarBackground"] = colors.blue,
-        ["taskbarClockBackground"] = colors.cyan,
-        ["taskbarClockForground"] = colors.white,
-        ["taskbarProcessBackground"] = colors.cyan,
-        ["taskbarProcessForground"] = colors.white,
-        ["startButtonBackground"] = colors.green,
-        ["startButtonForground"] = colors.white,
-
-        -- Start Menu
-
-        -- Applications
-        ["darktheme"] = false,
-        ["windowBackground"] = colors.white,
-        ["windowButtonBackground"] = colors.gray,
-        ["windowButtonForground"] = colors.white,
-        ["windowSurfaceColor"] = colors.gray,
-        ["windowSurfaceTextColor"] = colors.white,
-
-        -- Context Menu
-        ["contextBackgroundColor"] = colors.gray,
-        ["contextTextColor"] = colors.white,
-        ["contextInactiveColor"] = colors.lightGray,
     },
     ["desktop"] = {
         ["desktopWallpaperFile"] = "/wallpaper.nfp",
@@ -145,11 +82,10 @@ defaultUserConfig = {
     ["startmenu"] = {
         ["pinned"] = {
             "notepad",
-            "terminal",
+            "shell",
             "calculator",
             "calender",
             "cpl",
-            "paint"
         }
     },
     ["filetypes"] = {

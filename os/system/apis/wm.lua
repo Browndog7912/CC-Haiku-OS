@@ -108,7 +108,7 @@ function windoman.drawWindowApplication(program, title, windowwidth, windowhight
             dialog.showError(basalt, "App Crashed", tostrin(err))
         end
     end)
-    windowFrame:focus()
+    WindowProgram:focus()
     windowFrame:toFront()
     pcall(function()if _G.wm_lastFocus then _G.windowFrames[_G.wm_lastFocus]["focus"] = false end end)
     table.insert(_G.windowFrames, { id = windowID, ["program"] = program, ["Title"] = title, ["windowframe"] = windowFrame, showing = true, elements = { WindowCloseButton, WindowMinimiseButton, WindowTitle, program }, ["processId"] = processID })
@@ -136,6 +136,12 @@ function windoman.close(id)
     table.remove(_G.windowFrames, windowID)
     windowFrame:destroy()
     event.dispatch("taskar.refreshTasks")
+end
+
+function windoman.forceClose(id)
+    local windowFrame = _G.windowFrames[id]["windowframe"]
+    table.remove(_G.windowFrames, windowID)
+    windowFrame:destroy()
 end
 
 function windoman.hideWindow(id)
@@ -166,6 +172,12 @@ function windoman.getFocus(id)
     return _G.windowFrames[id]["focus"]
 end
 
+function windoman.closeAllWindows() 
+    for key, value in pairs(_G.windowFrames) do
+        windoman.forceClose(key)
+        sleep(1)
+    end
+end
 
 function windoman.drawFrameWindow(fwidth, fheight, fx, fy)
     local basalt = _G.desktopUIBasalt

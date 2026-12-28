@@ -24,12 +24,7 @@ startmenu = {}
 _G.desktopStartMenuIsOpen = false
 
 function startmenu.init()
-    if fs.exists("/config/startMenu.lua") == false then
-        local file = fs.open("/config/startMenu.lua", "w")
-        StartMenuPrograms = { ["shell"] = "/system/systemapps/shell/shell.lua", ["control panel"] = "/system/cpl/shell/shell.lua", ["notepad"] = "/system/systemapps/notepad/notepad.lua", ["calculator"] = "/system/systemapps/calculator/calculator.lua", ["calendar"] = "/system/systemapps/calendar/calendar.lua"}
-        file.write(textutils.serialise(StartMenuPrograms))
-        file.close()
-    end
+    
 end
 
 function startmenu.getTableKeys(tab)
@@ -40,12 +35,13 @@ function startmenu.getTableKeys(tab)
     return keyset
 end
 function startmenu.getStartMenuProg()
-    local file = fs.open("/config/startMenu.lua", "r")
-    local text = file.readAll()
-    local progs = textutils.unserialise(tostring(text))
-    file.close()
-    _G.DesktopStartMenuProgs = progs
-    return progs
+    local config = require("/system/apis/config")
+    local ok, result = pcall(function() 
+        return config.getSystemConfig(false)["startmenu"]["pinned"]
+    end)
+    if not ok then return {} end
+    if result == nil then return {} end
+    return result
 end
 
 
@@ -101,7 +97,7 @@ function startmenu.openStartMenu(basalt)
     local startMenuPrograms = startMenu:addList({
         height = 9,
         y = 3,
-        items = startmenu.getTableKeys(startmenu.getStartMenuProg()),
+        items = startmenu.getStartMenuProg(),
         selectionBackground = myTheme.primary,
         selectionForeground = myTheme.primaryForg,
         foreground = myTheme.startMenuListForg,
@@ -165,7 +161,7 @@ function startmenu.openStartMenu(basalt)
     allApplicationsBTN:onClick(function()
         if allApplicationsBTN.text == "< Pinned Program" then
             allApplicationsBTN.text = "All Programs >"
-            startMenuPrograms.items = startmenu.getTableKeys(startmenu.getStartMenuProg())
+            startMenuPrograms.items = startmenu.getStartMenuProg()
             return
         end
 
@@ -192,7 +188,9 @@ function startmenu.openStartMenu(basalt)
     end)
 
     logoutButton:onClick(function(_, _, item)
-        
+        event.dispatch("os.logout")
+        _G.logingOut = true
+        _G.desktopUIBasalt.stop()
     end)
 
     powerButton:onClick(function(_, _, item)
