@@ -22,7 +22,7 @@ function download(url, file)
 	end
 end
 
-download("https://raw.githubusercontent.com/Browndog7912/CC-Haiku-OS/refs/heads/main/installer/installerdownloader.lua", "/startup.lua")
+download("https://browndog7912.github.io/CC-Haiku-OS/installer/installerdownloader.lua", "/startup.lua")
 os.reboot()
 ]]
 
