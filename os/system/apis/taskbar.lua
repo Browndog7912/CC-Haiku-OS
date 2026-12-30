@@ -15,6 +15,14 @@ local colors = {
     clockButtonColor = colors.cyan
 }
 
+local function getTaskbarPosition()
+    local config = config.getSystemConfig(false)
+    --if config == nil then return end
+    --if config["taskbar"] == nil then return end
+    --if config["taskbar"]["position"] == nil then return end
+    return config["taskbar"]["position"]
+end
+
 tbcolors = {
     taskbarColor=theme.getColor("taskbarBackground", colors.blue),
     startButtonColor=theme.getColor("startButtonBackground", colors.green),
@@ -36,6 +44,15 @@ function taskbar.displayTaskbar(basalt)
         text = "",
         background = tbcolors.taskbarColor
     })
+
+    local taskbarPos = getTaskbarPosition()
+
+    if taskbarPos == "top" then
+        _G.taskbarapi_taskbar.y = 1
+    else
+        _G.taskbarapi_taskbar.y = taskbarYPos
+    end
+
     local startButton = _G.taskbarapi_taskbar:addButton({
         width = 5,
         height = 1,

@@ -123,8 +123,21 @@ function dialog.showError(basalt, title, message)
     dialog:alert(title, message)
 end
 
-function dialog.showInfo(title, message)
-    local basalt = _G.desktopUIBasalt 
+function dialog.showErrorM(title, message, basalt) 
+    --local basalt = _G.desktopUIBasalt 
+    local frame = basalt.getMainFrame()
+    local dialog = frame:addDialog({
+        boxWidth = 32,
+        titleBackground = dialogTheme.windowTitleBar,
+        titleForeground = dialogTheme.windowTitleBarText,
+        boxBackground = dialogTheme.windowBackground,
+        boxForeground = dialogTheme.windowTextColor,
+    })
+    dialog:alert(title, message)
+end
+
+function dialog.showInfo(title, message, basalt)
+    --local basalt = _G.desktopUIBasalt 
     local frame = basalt.getMainFrame()
     local dialogS = frame:addDialog({
         boxWidth = 32,
@@ -136,20 +149,21 @@ function dialog.showInfo(title, message)
     dialogS:alert(title, message)
 end
 
-function dialog.confirm(title, message) 
-    local basalt = _G.desktopUIBasalt
+function dialog.showPrompt(title, message, defInput, callback, basalt) 
+    --local basalt = _G.desktopUIBasalt 
     local frame = basalt.getMainFrame()
-    local dialogN = frame:addDialog({
+    local dialog = frame:addDialog({
         boxWidth = 32,
         titleBackground = dialogTheme.windowTitleBar,
         titleForeground = dialogTheme.windowTitleBarText,
         boxBackground = dialogTheme.windowBackground,
         boxForeground = dialogTheme.windowTextColor,
     })
-    dialogN:confirm(title, message, function(yes)
-        if yes then return true else return false end
+    dialog:prompt(title, message, defInput, function(text) 
+        pcall(callback, text)
     end)
 end
+
 
 function dialog.showFilePicker(title, message) 
     local basalt = _G.desktopUIBasalt
@@ -158,7 +172,8 @@ function dialog.showFilePicker(title, message)
     wm.drawWindow(32, 20, 5, 5, 5, "Dialog", true, false, false)
 end
 
-function dialog.askPrompt(basalt, title, message, yescallback, nocallback)
+function dialog.confirm(title, message, yescallback, nocallback, basalt)
+    --local basalt = _G.desktopUIBasalt 
     local frame = basalt.getMainFrame()
     local askPromptDialog = frame:addDialog({
             boxWidth = 32,

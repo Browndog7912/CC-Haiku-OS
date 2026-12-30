@@ -49,6 +49,7 @@ fallbackTheme = {
 
     ["windowButtonBackground"] = colors.lightGray,
     ["windowButtonForground"] = colors.black,
+    ["windowButtonForeground"] = colors.black,
 
     ["surfaceButtonBackground"] = colors.gray,
     ["surfaceButtonForground"] = colors.white,

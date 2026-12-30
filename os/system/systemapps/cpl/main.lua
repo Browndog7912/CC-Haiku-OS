@@ -11,7 +11,7 @@ colorpal = {
     userInputTextColor=theme.getColor("userInputTextColor", colors.white),
     userInputPlaceholder=theme.getColor("userInputPlaceholder", colors.white),
     buttonback=theme.getColor("windowButtonBackground", colors.gray),
-    buttonforg=theme.getColor("windowButtonForground", colors.white),
+    buttonforg=theme.getColor("windowButtonForeground", colors.white),
     surfaceback=theme.getColor("windowSurfaceColor", colors.lightGray),
     surfaceforg=theme.getColor("windowSurfaceTextColor", colors.black),
     buttonsel = theme.getColor("primary", colors.blue),
@@ -19,6 +19,10 @@ colorpal = {
     surflightText=theme.getColor("surfaceLightText", colors.gray),
     primary=theme.getColor("primary", colors.blue),
     primaryForg=theme.getColor("primaryForg", colors.white),
+    buttonDisabledFg = colors.gray,
+    buttonDisabledBg = colors.lightGray,
+    surfaceButtonForground=theme.getColor("surfaceButtonForground", colors.white),
+    surfaceButtonBackground=theme.getColor("surfaceButtonBackground", colors.gray),
 }
 
 local sidebar = main:addFrame({
@@ -421,10 +425,10 @@ function createUsersPage()
             text = "Users"
         }
     )
-    local list = content:addList({
+    cpl_list = content:addList({
         x = 2,
         y = 3,
-        width = "{parent.width - 3}",
+        width = content.width - 3,
         height = 12,
         items = usersList,
         background = colorpal.surfaceback,
@@ -433,32 +437,194 @@ function createUsersPage()
         selectionForeground = colorpal.primaryForg,
     })
     local removeButton = content:addButton({
-        x = "{parent.width - 9}",
+        x = content.width - 9,
         y = 16,
         height = 1,
         text = "Remove",
+        background = colorpal.surfaceButtonBackground,
+        foreground = colorpal.surfaceButtonForground,
+        disabled = false,
         width = 8,
     }):onClick(function()
-        dialog.askPrompt(basalt, "Are you sure?", "Do you want to remove this user? User data will not be removed!", function() 
+        --dialog.showError(basalt, "User Deleted or not", cpl_list:getSelectedItem())
+        if tostring(cpl_list:getSelectedItem()) == "root" then return end
+        dialog.confirm("Are you sure?", "Do you want to remove this user? User data will not be removed!", function() 
             local auth = require("/system/apis/auth")
-            local result = auth.userdel(list:getSelectedItem())
-            dialog.showError(basalt, "User Deleted or not", result)
-        end, function() end)
+            local result = auth.userdel(tostring(cpl_list:getSelectedItem()))
+            dialog.showError(basalt, "User Deleted or not", result, tostring(cpl_list:getSelectedItem()))
+            clearPage()
+            createUsersPage()
+        end, function() end, basalt)
     end)
-    local removeButton = content:addButton({
+
+    cpl_list:onChange(function(self, index, item, oldIndex)
+        if tostring(cpl_list:getSelectedItem()) == "root" then
+            removeButton.disabled = true
+            removeButton.background = colorpal.buttonDisabledBg
+            removeButton.foreground = colorpal.buttonDisabledFg
+        else
+            removeButton.foreground = colorpal.surfaceButtonForground
+            removeButton.background = colorpal.surfaceButtonBackground
+            removeButton.disabled = false
+        end
+    end)
+    local addButton = content:addButton({
         x = "{parent.width - 15}",
         y = 16,
         height = 1,
+        background = colorpal.surfaceButtonBackground,
+        foreground = colorpal.surfaceButtonForground,
         text = "Add",
         width = 5,
-    })
+    }):onClick(function()
+        createNewAccountPage()
+    end)
     local removeButton = content:addButton({
         x = "{parent.width - 24}",
         y = 16,
         height = 1,
+        background = colorpal.surfaceButtonBackground,
+        foreground = colorpal.surfaceButtonForground,
         text = "Modify",
         width = 8,
     })
+end
+
+function clearPage()
+    pcall(function()
+        content:destroy()
+    end)
+    content = main:addFrame({
+        x = 13,
+        y = 1,
+        width = "{parent.width - 12}",
+        height = "{parent.height}",
+        background = colorpal.windowback,
+        scrollable=true,
+    })
+end
+
+function createNewAccountPage()
+    local auth = require("/system/apis/auth")
+    local file = fs.open("/system/config/users.config", "r")
+    if not file then return end
+    local fileContent = textutils.unserialise(file.readAll())
+    file.close()
+    local usersList = getTableKeys(fileContent["auth"]["users"])
+    local createAccountFrame =
+        content:addFrame(
+        {
+            x = 1,
+            y = 1,
+            width = "{parent.width}",
+            height = "{parent.height}",
+            background = colorpal.windowback
+        }
+    )
+    createAccountFrame:addLabel(
+        {
+            x = 2,
+            y = 2,
+            foreground = colorpal.surfaceforg,
+            text = "Create Account"
+        }
+    )
+    local cancelButton =
+        createAccountFrame:addButton(
+        {
+            x = 2,
+            y = createAccountFrame.height - 2,
+            text = "Cancel",
+            width = 8,
+            height = 1
+        }
+    )
+    local createButton =
+        createAccountFrame:addButton(
+        {
+            x = createAccountFrame.width - 10,
+            y = createAccountFrame.height - 2,
+            text = "Create",
+            width = 8,
+            height = 1
+        }
+    )
+
+    local usernameInput =
+        createAccountFrame:addInput(
+        {
+            x = math.floor((createAccountFrame.width / 2) - 10),
+            width = 20,
+            y = 5,
+            height = 1,
+            placeholder = "Username"
+        }
+    )
+
+    local passwordInput =
+        createAccountFrame:addInput(
+        {
+            x = math.floor((createAccountFrame.width / 2) - 10),
+            width = 20,
+            y = 7,
+            height = 1,
+            placeholder = "Passwords"
+        }
+    )
+
+    usernameInput:focus()
+
+    usernameInput:onEnter(
+        function()
+            passwordInput:focus()
+        end
+    )
+
+    cancelButton:onClick(
+        function()
+            cancelButton:destroy()
+            createButton:destroy()
+            usernameInput:destroy()
+            passwordInput:destroy()
+            createAccountFrame:destroy()
+        end
+    )
+    
+    createButton:onClick(
+        function()
+            local usernameToAdd = usernameInput.text
+            local passwordToAdd = passwordInput.text
+            if usernameToAdd == nil then
+                dialog.showErrorM("Cant create account", "The username of the account is invalid", basalt)
+                return
+            end
+            if usernameToAdd == "" then
+                dialog.showErrorM("Cant create account", "The username of the account is invalid", basalt)
+                return
+            end
+            if passwordToAdd == nil then
+                dialog.showErrorM("Cant create account", "The password of the account is invalid", basalt)
+                return
+            end
+            if passwordToAdd == "" then
+                dialog.showErrorM("Cant create account", "The password of the account is invalid", basalt)
+                return
+            end
+            local auth = require("/system/apis/auth")
+            if usersList == nil then
+                return
+            end
+            if not (usersList[usernameToAdd] == nil) then
+                dialog.showErrorM("Cant create account", "The username of the account aredy exists", basalt)
+                return
+            end
+            dialog.showInfo("Account Created", usernameToAdd.."'s account was made!", basalt)
+            authapi.useradd(usernameToAdd, passwordToAdd)
+            
+            clearPage()
+            createUsersPage()
+        end
+    )
 end
 
 
