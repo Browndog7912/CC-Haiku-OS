@@ -19,7 +19,7 @@ function aptApi.getPackage(packageId)
 end
 
 function download(file, location)
-    shell.run("wget " .. file .. " ".. location)
+    shell.run("/rom/programs/http/wget " .. file .. " ".. location)
 end
 
 function fileCheck()
