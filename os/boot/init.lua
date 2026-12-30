@@ -92,9 +92,6 @@ shell.setAlias("clock","/system/clock.lua")
 shell.setAlias("apt","/system/bin/apt.lua")
 shell.setAlias("music","/system/music.lua")]]
 
-if fs.exists("/apis/basalt.lua") == false then
-    errorHandler("Basalt API is Missing, system cannot continue!")
-end
 
 function init()
     clearScreen()
@@ -116,6 +113,9 @@ function init()
         shell.run("/system/login.lua")
         sleep(1)
         os.reboot()
+    end
+    if fs.exists("/apis/basalt.lua") == false then
+        errorHandler("Basalt API is Missing, system cannot continue!")
     end
     sleep(1)
     shell.run(_G.os_authsys)
