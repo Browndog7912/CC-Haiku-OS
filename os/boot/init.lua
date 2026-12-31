@@ -13,6 +13,9 @@ _G.termsizey = sizey
 local productName = "Hakiu OS"
 local version = "0"
 
+function _G.os.version() 
+    return "HaikuOS 1.0"
+end
 
 
 local function errorHandler(err)
