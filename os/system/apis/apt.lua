@@ -96,7 +96,7 @@ function aptApi.checkPackage(packageId)
     for index, perf in pairs(data) do
         if fs.exists(data[index]) then
             local path = data[index]
-            local file = fs.open(data[index], "r") n  
+            local file = fs.open(data[index], "r")
             end
         end
     end         
