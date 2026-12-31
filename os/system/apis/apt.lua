@@ -97,6 +97,11 @@ function aptApi.checkPackage(packageId)
         if fs.exists(data[index]) then
             local path = data[index]
             local file = fs.open(data[index], "r")
+            local text = file.readAll()
+            local data = textutils.unserialise(tostring(text))
+            file.close()
+            if data.id == packageId then
+                return true, path
             end
         end
     end         
@@ -119,7 +124,6 @@ function aptApi.deletePackage(packageId)
             else
                 programLocation = "/programs/" .. packageId
             end
-
             file.close()
             errors = 0
             for index, perf in pairs(data.files) do
@@ -132,7 +136,7 @@ function aptApi.deletePackage(packageId)
                     printError("Could not delete "..tostring(file))
                 end
             end
-            fs.delete(location)
+            if data.dependancy then elseif data.customPath then else fs.delete(location) end
             print("Deleteing: "..location)
             fs.delete(programLocation)
             print("Deleteing: "..programLocation)
