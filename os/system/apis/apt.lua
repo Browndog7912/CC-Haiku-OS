@@ -96,12 +96,7 @@ function aptApi.checkPackage(packageId)
     for index, perf in pairs(data) do
         if fs.exists(data[index]) then
             local path = data[index]
-            local file = fs.open(data[index], "r")
-            local text = file.readAll()
-            local data = textutils.unserialise(tostring(text))
-            file.close()
-            if data.id == packageId then
-                return true, path
+            local file = fs.open(data[index], "r") n  
             end
         end
     end         
@@ -120,7 +115,7 @@ function aptApi.deletePackage(packageId)
             if data.dependancy == true then 
                 programLocation = "/apis/"
             elseif data.customPath == true then 
-                programLocation = content.locationPath
+                programLocation = data.locationPath
             else
                 programLocation = "/programs/" .. packageId
             end
