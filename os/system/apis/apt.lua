@@ -117,14 +117,14 @@ function aptApi.deletePackage(packageId)
             local text = file.readAll()
             local data = textutils.unserialise(tostring(text))
 
-            if content.dependancy == true then 
+            if data.dependancy == true then 
                 programLocation = "/apis/"
-            elseif content.customPath == true then 
+            elseif data.customPath == true then 
                 programLocation = content.locationPath
             else
                 programLocation = "/programs/" .. packageId
             end
-            
+
             file.close()
             errors = 0
             for index, perf in pairs(data.files) do
