@@ -66,7 +66,7 @@ function aptApi.install(packageId)
     if content.dependancy == true then 
         programLocation = "/apis/"
     elseif content.customPath == true then 
-        configFilePath = content.location
+        programLocation = content.locationPath
     else
         programLocation = "/programs/" .. packageId
     end
