@@ -42,6 +42,8 @@ function aptApi.install(packageId)
     content = textutils.unserialize(request.readAll())
     if content.dependancy == true then 
         configFilePath = "/system/apt/installed/" .. packageId .. "/package.cfg"
+    elseif content.customPath == true then 
+        configFilePath = content.location
     else
         configFilePath = "/programs/" .. packageId .. "/package.cfg"
     end
@@ -63,6 +65,8 @@ function aptApi.install(packageId)
 
     if content.dependancy == true then 
         programLocation = "/apis/"
+    elseif content.customPath == true then 
+        configFilePath = content.location
     else
         programLocation = "/programs/" .. packageId
     end

@@ -39,9 +39,6 @@ which program to run:
 @module[module] shell
 @changed 1.103.0 Added support for hashbangs.
 ]]
-if term.current() then
-    shell.exit()
-end
 local make_package = dofile("rom/modules/main/cc/require.lua").make
 local productName = "hos"
 local multishell = multishell
@@ -823,8 +820,9 @@ else
     term.setTextColour(textColour)
 
     -- Run the startup program
-    if parentShell == nil then
-        shell.run("/rom/startup.lua")
+    if _G.osbooting == true then
+        _G.osbooting = false
+        shell.run("/hos.lua")
     end
 
     -- Read commands and execute them
