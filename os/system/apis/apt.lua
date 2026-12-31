@@ -43,7 +43,7 @@ function aptApi.install(packageId)
     if content.dependancy == true then 
         configFilePath = "/system/apt/installed/" .. packageId .. "/package.cfg"
     elseif content.customPath == true then 
-        configFilePath = content.location
+        configFilePath = "/system/apt/installed/" .. packageId .. "/package.cfg"
     else
         configFilePath = "/programs/" .. packageId .. "/package.cfg"
     end
