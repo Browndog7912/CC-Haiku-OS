@@ -153,7 +153,6 @@ function aptApi.deletePackage(packageId)
                 end
             end
             if data.dependancy then elseif data.customPath then elseif haikuApp == true then fs.delete(location); print("Deleteing: "..location) end
-            fs.delete(programLocation)
             print("Deleteing: "..programLocation)
 
             local file = fs.open("/system/apt/packages.cfg", "r")
