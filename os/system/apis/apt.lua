@@ -68,14 +68,14 @@ function aptApi.install(packageId)
     file.close()
 
     binPath = "/system/bin/"
-    apisPath = 
+    apisPath = "/apis/"
 
     if content.dependancy == true then 
-        programLocation = "/apis/"
+        programLocation = apisPath
     elseif content.customPath == true then 
         programLocation = content.locationPath
     elseif content.binExecutable == true then 
-        programLocation = "/system/bin/"
+        programLocation = binPath
     elseif content.haikuService == true then 
         programLocation = "/system/apis/"
     else
@@ -137,6 +137,7 @@ function aptApi.deletePackage(packageId)
             elseif content.haikuService == true then 
                 programLocation = "/system/apis/"
             else
+                haikuApp = true
                 programLocation = "/programs/" .. packageId
             end
             file.close()
@@ -151,8 +152,7 @@ function aptApi.deletePackage(packageId)
                     printError("Could not delete "..tostring(file))
                 end
             end
-            if data.dependancy then elseif data.customPath then else fs.delete(location) end
-            print("Deleteing: "..location)
+            if data.dependancy then elseif data.customPath then elseif haikuApp == true then fs.delete(location); print("Deleteing: "..location) end
             fs.delete(programLocation)
             print("Deleteing: "..programLocation)
 
