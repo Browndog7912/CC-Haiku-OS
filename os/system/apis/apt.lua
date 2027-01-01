@@ -44,6 +44,10 @@ function aptApi.install(packageId)
         configFilePath = "/system/apt/installed/" .. packageId .. "/package.cfg"
     elseif content.customPath == true then 
         configFilePath = "/system/apt/installed/" .. packageId .. "/package.cfg"
+    elseif content.binExecutable == true then 
+        configFilePath = "/system/apt/installed/" .. packageId .. "/package.cfg"
+    elseif content.haikuService == true then 
+        configFilePath = "/system/apt/installed/" .. packageId .. "/package.cfg"
     else
         configFilePath = "/programs/" .. packageId .. "/package.cfg"
     end
@@ -63,10 +67,17 @@ function aptApi.install(packageId)
     file.write(textutils.serialise(data))
     file.close()
 
+    binPath = "/system/bin/"
+    apisPath = 
+
     if content.dependancy == true then 
         programLocation = "/apis/"
     elseif content.customPath == true then 
         programLocation = content.locationPath
+    elseif content.binExecutable == true then 
+        programLocation = "/system/bin/"
+    elseif content.haikuService == true then 
+        programLocation = "/system/apis/"
     else
         programLocation = "/programs/" .. packageId
     end
@@ -121,6 +132,10 @@ function aptApi.deletePackage(packageId)
                 programLocation = "/apis/"
             elseif data.customPath == true then 
                 programLocation = data.locationPath
+            elseif content.binExecutable == true then 
+                programLocation = "/system/bin/"
+            elseif content.haikuService == true then 
+                programLocation = "/system/apis/"
             else
                 programLocation = "/programs/" .. packageId
             end
