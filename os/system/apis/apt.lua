@@ -132,9 +132,9 @@ function aptApi.deletePackage(packageId)
                 programLocation = "/apis/"
             elseif data.customPath == true then 
                 programLocation = data.locationPath
-            elseif content.binExecutable == true then 
+            elseif data.binExecutable == true then 
                 programLocation = "/system/bin/"
-            elseif content.haikuService == true then 
+            elseif data.haikuService == true then 
                 programLocation = "/system/apis/"
             else
                 haikuApp = true
